@@ -40,7 +40,7 @@ type
   end;
 
 var
-  logger: TMyLogger;
+  logger: TMyLogger = nil;
   LogLevelMsg: array[0..5] of String = ('VERB ', 'DEBUG', 'INFO ', 'WARN ', 'ERROR', 'FATAL');
   // 外部でこのGlobalLogQueueを参照すればリアルタイムにログをモニタできる
   // ただ、適切にこのキューからログを取らないといけない(256件以上は溜まらない)

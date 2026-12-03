@@ -32,6 +32,8 @@ var
   BeforeFolder: AnsiString;
   BeforeRetrieve: AnsiString;
   CmdSearch: DWORD;
+  LogFn: AnsiString;
+  llev, lsize, lhist: Integer;
 
 const
   BKID_FOLDERPROPERTY = 32935;
@@ -59,7 +61,7 @@ end;
 procedure CmdProc(wnd: HWND; lp: LPARAM); stdcall;
 begin
   try
-    logger.debug('CmdProc', Format('%x %x', [wnd, lp]));
+    if Assigned(logger) then logger.debug('CmdProc', Format('%x %x', [wnd, lp]));
     if Exiting then Exit;
     if LOWORD(lp) = CmdSearch then
       if Assigned(Bkroonga2MainForm) then
@@ -73,7 +75,7 @@ function CmdUIProc(wnd: HWND; lp: LPARAM):DWORD; stdcall;
 begin
   Result := 0;
   try
-    logger.debug('CmdUIProc', Format('%x %x', [wnd, lp]));
+    if Assigned(logger) then logger.debug('CmdUIProc', Format('%x %x', [wnd, lp]));
     if Exiting then Exit;
   except
     on E: Exception do MessageBox(0, PChar('CmdUIProc Exception'#10+E.Message), AppName, MB_OK);
@@ -84,7 +86,7 @@ end;
 // Called when the program is started and the main window is created.
 function BKC_OnStart: Integer; stdcall;
 begin
-  logger.info('BKC_OnStart', '');
+  if Assigned(logger) then logger.info('BKC_OnStart', '');
   Exiting := False;
   BeforeRetrieve := '';
   BeforeFolder := '';
@@ -106,7 +108,7 @@ end;
 function BKC_OnExit: Integer; stdcall;
 begin
   try
-    logger.info('BKC_OnExit', '');
+    if Assigned(logger) then logger.info('BKC_OnExit', '');
     Exiting := True;
     if Assigned(Bkroonga2MainForm) then begin
       if Bkroonga2MainForm.Showing then
@@ -126,7 +128,7 @@ var
   hSubMenu: HMENU;
 begin
   try
-    logger.debug('BKC_OnMenuInit', Format('%x %x %d', [Wnd, hndMenu, nType]));
+    if Assigned(logger) then logger.debug('BKC_OnMenuInit', Format('%x %x %d', [Wnd, hndMenu, nType]));
     case nType of
       BKC_MENU_MAIN: begin
           {
@@ -136,6 +138,7 @@ begin
             UINT nID = bka.RegisterCommand("Information about this Command", nType,CmdProc);
             AppendMenu(hSubMenu, MF_STRING, nID, "&Menu item");
           }
+          logger := TMyLogger.Create(LogFn, TLogLevel(llev), LOG_INFO, lsize, lhist);
           Bkroonga2MainForm := TBkroonga2MainForm.Create(nil);
           hSubMenu := GetSubMenu(hndMenu, 4);
           AppendMenu(hSubMenu, MF_SEPARATOR, 0, nil);
@@ -175,7 +178,7 @@ begin
   Result := 0;
   try
     tmp := AnsiString(lpFolderID);
-    logger.debug('BKC_OnOpenFolder', String(tmp));
+    if Assigned(logger) then logger.debug('BKC_OnOpenFolder', String(tmp));
     if Exiting then Exit;
     IndexingAddFol(String(BeforeFolder));
     BeforeFolder := tmp;
@@ -192,7 +195,7 @@ function BKC_OnOpenMail(lpMailID: PAnsiChar): Integer; stdcall;
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnOpenMail', String(AnsiString(lpMailID)));
+    if Assigned(logger) then logger.debug('BKC_OnOpenMail', String(AnsiString(lpMailID)));
     if Exiting then Exit;
     IndexingPending;
   except
@@ -208,7 +211,7 @@ function BKC_OnEveryMinute: Integer; stdcall;
 begin
   Result := 0;
   try
-    logger.info('BKC_OnEveryMinute', '');
+    if Assigned(logger) then logger.info('BKC_OnEveryMinute', '');
     if Exiting then Exit;
   except
     on E: Exception do MessageBox(0, PChar('BKC_OnEveryMinute Exception'#10+E.Message), AppName, MB_OK);
@@ -223,7 +226,7 @@ function BKC_OnOpenCompose(Wnd: HWND; nMode: Integer {See COMPOSE_MODE_* in Beck
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnOpenCompose', Format('%x %d', [Wnd, nMode]));
+    if Assigned(logger) then logger.debug('BKC_OnOpenCompose', Format('%x %d', [Wnd, nMode]));
     if Exiting then Exit;
     IndexingPending;
   except
@@ -239,7 +242,7 @@ function BKC_OnOutgoing(Wnd: HWND; nMode: Integer {0:SaveToOutbox, 1:SaveToDraft
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnOutgoing', Format('%x %d', [Wnd, nMode]));
+    if Assigned(logger) then logger.debug('BKC_OnOutgoing', Format('%x %d', [Wnd, nMode]));
     if Exiting then Exit;
   except
     on E: Exception do MessageBox(0, PChar('BKC_OnOutGoing Exception'#10+E.Message), AppName, MB_OK);
@@ -255,7 +258,7 @@ function BKC_OnKeyDispatch(Wnd: HWND; nKey: Integer {virtual key code};
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnKeyDispatch', Format('%x %d %d', [Wnd, nKey, nShift]));
+    if Assigned(logger) then logger.debug('BKC_OnKeyDispatch', Format('%x %d %d', [Wnd, nKey, nShift]));
     if Exiting then Exit;
     IndexingPending;
     //ThrowTimerPending;
@@ -277,7 +280,7 @@ var
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnRetrieve', Format('%s', [AnsiString(lpMailID)]));
+    if Assigned(logger) then logger.debug('BKC_OnRetrieve', Format('%s', [AnsiString(lpMailID)]));
     if Exiting then Exit;
     tmp := ExtractFilePath(PAnsiChar(lpMailID));
     if BeforeRetrieve <> tmp then
@@ -298,7 +301,7 @@ function BKC_OnSend(lpMessage: PAnsiChar {Message source}): Integer; stdcall;
 begin
   Result := 0;
   try
-    logger.debug('BKC_OnSend', Format('len=%d', [System.SysUtils.StrLen(lpMessage)]));
+    if Assigned(logger) then logger.debug('BKC_OnSend', Format('len=%d', [System.SysUtils.StrLen(lpMessage)]));
     if Exiting then Exit;
     IndexingPending;
   except
@@ -312,7 +315,7 @@ end;
 // Called when all messages are retrieved
 function BKC_OnFinishRetrieve(nNumber: Integer {Number of messages}): Integer; stdcall;
 begin
-  logger.debug('BKC_OnFinishRetrieve', Format('%d', [nNumber]));
+  if Assigned(logger) then logger.debug('BKC_OnFinishRetrieve', Format('%d', [nNumber]));
   // Always return 0.
   BeforeRetrieve := '';
   Result := 0;
@@ -324,7 +327,7 @@ function BKC_OnPlugInSetup(Wnd: HWND): Integer; stdcall;
 begin
   Result := 0;
   try
-    logger.info('BKC_OnPlugInSetup', Format('%x', [Wnd]));
+    if Assigned(logger) then logger.info('BKC_OnPlugInSetup', Format('%x', [Wnd]));
     if Exiting then Exit;
     if Assigned(Bkroonga2MainForm) then begin
       IndexingPending;
@@ -352,7 +355,7 @@ begin
     end;
     }
   try
-    logger.debug('BKC_OnPlugInInfo', '');
+    if Assigned(logger) then logger.debug('BKC_OnPlugInInfo', '');
     with lpPlugInInfo^ do begin
       System.SysUtils.StrLCopy(szPlugInName, PAnsiChar(szProductName), 80);
       System.SysUtils.StrLCopy(szVendor, PAnsiChar(szCompanyName), 80);
@@ -392,7 +395,7 @@ begin
   // processed, because other plug-ins might cancel the operation.
   Result := 0;
   try
-    logger.debug('BKC_OnDragDrop', Format('%s<-%s %d %d', [AnsiString(lpTgt), AnsiString(lpSrc), nCount, dropEffect]));
+    if Assigned(logger) then logger.debug('BKC_OnDragDrop', Format('%s<-%s %d %d', [AnsiString(lpTgt), AnsiString(lpSrc), nCount, dropEffect]));
     if Exiting then Exit;
     tgt := PAnsiChar(lpTgt);
     IndexingAddFol(String(tgt));
@@ -441,9 +444,8 @@ var
   szFileName: array[0..(MAX_PATH+2)] of AnsiChar;
   VerInfoSize, dwHandle, uLen: DWORD;
   pVerInfo, pBuf: Pointer;
-  LangId, CharSetId, LogFn, tmpStr: AnsiString;
-  llev, lsize, lhist: Integer;
-    f: File;
+  LangId, CharSetId, tmpStr: AnsiString;
+  f: File;
 begin
   bka := TBeckyAPI.Create;
   ExitSave := ExitProc;
@@ -503,7 +505,6 @@ begin
     lhist := StrToIntDef(Trim(tmpstr), -1);
     if lhist < 0 then lhist := 7;
   end;
-  logger := TMyLogger.Create(LogFn, TLogLevel(llev), LOG_INFO, lsize, lhist);
   VerInfoSize := GetFileVersionInfoSizeA(szFileName, dwHandle);
   if VerInfoSize <> 0 then begin
     pVerInfo := AllocMem(VerInfoSize);
