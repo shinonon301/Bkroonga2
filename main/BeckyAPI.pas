@@ -677,7 +677,7 @@ function TBeckyAPI.MIMEHeader(sIn: RawByteString; var sCharSet: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'MIMEHeader '+IntToStr(Integer(bEncode))+','+Copy(sIn, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'MIMEHeader '+IntToStr(Integer(bEncode))+','+Copy(sIn, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -694,7 +694,7 @@ end;
 function TBeckyAPI.MoveSelectedMessages(sFolderId: RawByteString;
   bCopy: LongBool): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'MoveSelectedMessages '+sFolderId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'MoveSelectedMessages '+sFolderId);
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -794,7 +794,7 @@ begin
   try
     inifn := IncludeTrailingPathDelimiter(DataFolder+fol)+'folder.ini';
     if not FileExists(inifn) then begin
-      logger.error(self.ClassName, 'FolIni Not Exists('+inifn+') in ReadFolIni');
+      if Assigned(logger) then logger.error(self.ClassName, 'FolIni Not Exists('+inifn+') in ReadFolIni');
       Exit;
     end;
     SetLength(Result, 256);
@@ -802,7 +802,7 @@ begin
     Result := Trim(PAnsiChar(Result));
   except
     on E: Exception do begin
-      logger.error(self.ClassName, 'ReadFolIni '+E.Message+E.StackTrace);
+      if Assigned(logger) then logger.error(self.ClassName, 'ReadFolIni '+E.Message+E.StackTrace);
     end;
   end;
 end;
@@ -815,7 +815,7 @@ var
   i, st, ed, idx: Integer;
   line: RawByteString;
 begin
-  logger.debug('TBeckyAPI', 'ReadIdx '+fol);
+  if Assigned(logger) then logger.debug('TBeckyAPI', 'ReadIdx '+fol);
   Result := 0;
   try
     fn := IncludeTrailingPathDelimiter(DataFolder + fol) + 'folder.idx';
@@ -855,7 +855,7 @@ var
   mb: AnsiString;
   m: TMatch;
 begin
-  logger.verbose('TBeckyAPI', 'ReadMailboxIni '+fol+','+sect+','+key);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ReadMailboxIni '+fol+','+sect+','+key);
   m := TRegEx.Match(fol, '([\dA-Za-z]+\.mb.*?)\\', [roIgnoreCase]);
   if m.Success then begin
     SetLength(Result, 256);
@@ -887,13 +887,13 @@ begin
   try
     inifn := IncludeTrailingPathDelimiter(DataFolder + fol) + 'folder.ini';
     if not FileExists(inifn) then begin
-      logger.error(self.ClassName, 'FolIni Not Exists('+inifn+') in WriteFolIni');
+      if Assigned(logger) then logger.error(self.ClassName, 'FolIni Not Exists('+inifn+') in WriteFolIni');
       Exit;
     end;
     WritePrivateProfileStringA(PAnsiChar(AppName), PAnsiChar(key), PAnsiChar(data), PAnsiChar(AnsiString(inifn)));
   except
     on E: Exception do begin
-      logger.error(self.ClassName, 'WriteFolIni '+E.Message+E.StackTrace);
+      if Assigned(logger) then logger.error(self.ClassName, 'WriteFolIni '+E.Message+E.StackTrace);
     end;
   end;
 end;
@@ -956,7 +956,7 @@ function TBeckyAPI.ISO_2022_JP(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'ISO_2022_JP '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ISO_2022_JP '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -973,7 +973,7 @@ function TBeckyAPI.ISO_2022_KR(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'ISO_2022_KR '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ISO_2022_KR '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -990,7 +990,7 @@ function TBeckyAPI.ISO_8859_2(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'ISO_8859_2 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ISO_8859_2 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1005,7 +1005,7 @@ end;
 function TBeckyAPI.QPConvert(sOutFile, sInFile: RawByteString;
   bEncode: LongBool): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'QPConvert '+IntToStr(Integer(bEncode))+','+sInFile+'->'+sOutFile);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'QPConvert '+IntToStr(Integer(bEncode))+','+sInFile+'->'+sOutFile);
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1018,7 +1018,7 @@ end;
 
 function TBeckyAPI.ReAllocMem(lpVoid: Pointer; dwSize: DWORD): Pointer;
 begin
-  logger.verbose('TBeckyAPI', 'ReAllocMem');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ReAllocMem');
   Result := nil;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1032,7 +1032,7 @@ end;
 function TBeckyAPI.RegisterCommand(sComment: RawByteString;
   nTarget: Integer; lpCallback: TBKA_CB_CmdProc): Longword;
 begin
-  logger.verbose('TBeckyAPI', 'RegisterCommand '+sComment);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'RegisterCommand '+sComment);
   Result := 0;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1046,7 +1046,7 @@ end;
 function TBeckyAPI.RegisterUICallback(nId: Longword;
   lpCallback: TBKA_CB_CmdUIProc): Longword;
 begin
-  logger.verbose('TBeckyAPI', 'RegisterUICallback');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'RegisterUICallback');
   Result := 0;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1062,7 +1062,7 @@ function TBeckyAPI.SerializeRcpts(
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'SerializeRcpts');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SerializeRcpts');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1076,7 +1076,7 @@ end;
 
 procedure TBeckyAPI.SetCurrentFolder(sFolderId: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetCurrentFolder '+sFolderId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetCurrentFolder '+sFolderId);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1088,7 +1088,7 @@ end;
 
 procedure TBeckyAPI.SetCurrentMail(sMailId: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetCurrentMail '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetCurrentMail '+sMailId);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1100,7 +1100,7 @@ end;
 
 procedure TBeckyAPI.SetCurrentMailBox(sMailBox: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetCurrentMailBox '+sMailBox);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetCurrentMailBox '+sMailBox);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1111,7 +1111,7 @@ end;
 
 procedure TBeckyAPI.SetMessageText(wnd: HWND; sMsg: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetMessageText '+IntToHEx(wnd,8)+','+sMsg);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetMessageText '+IntToHEx(wnd,8)+','+sMsg);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1123,7 +1123,7 @@ end;
 
 procedure TBeckyAPI.SetSel(sMailId: RawByteString; bSel: LongBool);
 begin
-  logger.verbose('TBeckyAPI', 'SetSel '+sMailId+','+IntToStr(Integer(bSel)));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetSel '+sMailId+','+IntToStr(Integer(bSel)));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1135,7 +1135,7 @@ end;
 
 procedure TBeckyAPI.SetSource(sMailId, sSource: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetSource '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetSource '+sMailId);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1147,7 +1147,7 @@ end;
 
 procedure TBeckyAPI.SetSpecifiedHeader(sHeader, sData: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetSpecifiedHeader '+sHeader);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetSpecifiedHeader '+sHeader);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1159,7 +1159,7 @@ end;
 
 procedure TBeckyAPI.SetText(nMode: Integer; sText: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'SetText');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'SetText');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1174,7 +1174,7 @@ function TBeckyAPI.UTF_7(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'UTF_7 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'UTF_7 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1191,7 +1191,7 @@ function TBeckyAPI.UTF_8(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'UTF_8 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'UTF_8 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1205,7 +1205,7 @@ end;
 
 function TBeckyAPI.AllocMem(dwSize: DWORD): Pointer;
 begin
-  logger.verbose('TBeckyAPI', 'AllocMem');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'AllocMem');
   Result := nil;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1218,7 +1218,7 @@ end;
 
 function TBeckyAPI.AppendMessage(sFolderId, sData: RawByteString): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'AppendMessage '+sFolderId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'AppendMessage '+sFolderId);
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1232,7 +1232,7 @@ end;
 function TBeckyAPI.B64Convert(sOutFile, sInFile: RawByteString;
   bEncode: LongBool): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'B64Convert '+IntToStr(Integer(bEncode))+','+sInFile+'->'+sOutFile);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'B64Convert '+IntToStr(Integer(bEncode))+','+sInFile+'->'+sOutFile);
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1246,7 +1246,7 @@ end;
 procedure TBeckyAPI.Command(wnd: HWND; cmd: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'Command '+cmd);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'Command '+cmd);
   EnterCriticalSection;
   try
     self._Command(wnd, PAnsiChar(AnsiString(cmd)));
@@ -1259,7 +1259,7 @@ procedure TBeckyAPI.CompAttachFile(wnd: HWND; sAttachFile,
   sMimeType: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompAttachFile '+sMimeType);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompAttachFile '+sMimeType);
   EnterCriticalSection;
   try
     self._CompAttachFile(wnd, PAnsiChar(AnsiString(sAttachFile)), PAnsiChar(AnsiString(sMimeType)));
@@ -1272,7 +1272,7 @@ function TBeckyAPI.CompGetCharSet(wnd: HWND; var sCharSet: RawByteString): Integ
 begin
   Result := 0;
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompGetCharSet');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompGetCharSet');
   EnterCriticalSection;
   try
     SetLength(sCharSet, 256);
@@ -1288,7 +1288,7 @@ var
   pc: PAnsiChar;
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompGetHeader');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompGetHeader');
   EnterCriticalSection;
   try
     pc := self._CompGetHeader(wnd);
@@ -1304,7 +1304,7 @@ var
   pc: PAnsiChar;
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompGetSource');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompGetSource');
   EnterCriticalSection;
   try
     pc := self._CompGetSource(wnd);
@@ -1319,7 +1319,7 @@ procedure TBeckyAPI.CompGetSpecifiedHeader(wnd: HWND; sHeader: RawByteString;
   var sData: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompGetSpecifiedHeader '+sHeader);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompGetSpecifiedHeader '+sHeader);
   EnterCriticalSection;
   try
     SetLength(sData, 4096);
@@ -1335,7 +1335,7 @@ var
   pc: PAnsiChar;
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompGetText');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompGetText');
   EnterCriticalSection;
   try
     SetLength(sMimeType, 256);
@@ -1352,7 +1352,7 @@ function TBeckyAPI.ComposeMail(sURL: RawByteString): HWND;
 begin
   Result := 0;
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'ComposeMail '+sURL);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'ComposeMail '+sURL);
   EnterCriticalSection;
   try
     Result := self._ComposeMail(PAnsiChar(AnsiString(sURL)));
@@ -1364,7 +1364,7 @@ end;
 procedure TBeckyAPI.CompSetSource(wnd: HWND; sSource: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompSetSource');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompSetSource');
   EnterCriticalSection;
   try
     self._CompSetSource(wnd, PAnsiChar(AnsiString(sSource)));
@@ -1377,7 +1377,7 @@ procedure TBeckyAPI.CompSetSpecifiedHeader(wnd: HWND; sHeader,
   sData: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompSetSpecifiedHeader '+sData);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompSetSpecifiedHeader '+sData);
   EnterCriticalSection;
   try
     self._CompSetSpecifiedHeader(wnd, PAnsiChar(AnsiString(sHeader)), PAnsiChar(AnsiString(sData)));
@@ -1390,7 +1390,7 @@ procedure TBeckyAPI.CompSetText(wnd: HWND; nMode: Integer;
   sText: RawByteString);
 begin
   if not isInitialized then Exit;
-  logger.verbose('TBeckyAPI', 'CompSetText');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'CompSetText');
   EnterCriticalSection;
   try
     self._CompSetText(wnd, nMode, PAnsiChar(AnsiString(sText)));
@@ -1401,7 +1401,7 @@ end;
 
 function TBeckyAPI.Connect(bConnect: LongBool): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'Connect '+IntToStr(Integer(bConnect)));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'Connect '+IntToStr(Integer(bConnect)));
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1417,7 +1417,7 @@ function TBeckyAPI.EUC_JP(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'EUC_JP '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'EUC_JP '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1443,7 +1443,7 @@ end;
 
 function TBeckyAPI.GetCharSet(sMailId: RawByteString; var sCharSet: RawByteString): Integer;
 begin
-  logger.verbose('TBeckyAPI', 'GetCharSet '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetCharSet '+sMailId);
   Result := 0;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1460,7 +1460,7 @@ function TBeckyAPI.GetCurrentFolder: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetCurrentFolder');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetCurrentFolder');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1477,7 +1477,7 @@ var
   pc: PAnsiChar;
   str: String;
 begin
-  logger.verbose('TBeckyAPI', 'GetCurrentMail');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetCurrentMail');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1495,7 +1495,7 @@ function TBeckyAPI.GetCurrentMailBox: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetCurrentMailBox');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetCurrentMailBox');
   if not Assigned(self._GetCurrentMailBox) then logger.verbose('TBeckyAPI', 'GetCurrentMailBox Error');
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1512,7 +1512,7 @@ function TBeckyAPI.GetDataFolder: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetDataFolder');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetDataFolder');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1529,7 +1529,7 @@ function TBeckyAPI.GetFolderDisplayName(
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetFolderDisplayName '+sFolderId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetFolderDisplayName '+sFolderId);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1545,7 +1545,7 @@ function TBeckyAPI.GetHeader(sMailId: RawByteString): RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetHeader '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetHeader '+sMailId);
   if not isInitialized then Exit;
   sMailId := AnsiReplaceText(AnsiString(sMailId), '/', '\');
   EnterCriticalSection;
@@ -1561,7 +1561,7 @@ end;
 function TBeckyAPI.GetNextMail(nStart: Integer; var sMailId: RawByteString;
   bSel: LongBool): Integer;
 begin
-  logger.verbose('TBeckyAPI', 'GetNextMail');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetNextMail');
   Result := 0;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1578,7 +1578,7 @@ function TBeckyAPI.GetSource(sMailId: RawByteString): RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetSource '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetSource '+sMailId);
   if not isInitialized then Exit;
   sMailId := AnsiReplaceText(AnsiString(sMailId), '/', '\');
   EnterCriticalSection;
@@ -1593,7 +1593,7 @@ end;
 
 procedure TBeckyAPI.GetSpecifiedHeader(sHeader: RawByteString; var sData: RawByteString);
 begin
-  logger.verbose('TBeckyAPI', 'GetSpecifiedHeader '+sHeader);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetSpecifiedHeader '+sHeader);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1607,7 +1607,7 @@ end;
 
 function TBeckyAPI.GetStatus(sMailId: RawByteString): DWORD;
 begin
-  logger.verbose('TBeckyAPI', 'GetStatus '+sMailId);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetStatus '+sMailId);
   Result := 0;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1622,7 +1622,7 @@ function TBeckyAPI.GetTempFileName(sType: RawByteString): RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetTempFileName '+sType);
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetTempFileName '+sType);
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1638,7 +1638,7 @@ function TBeckyAPI.GetTempFolder: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetTempFolder');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetTempFolder');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1654,7 +1654,7 @@ function TBeckyAPI.GetText(var sMimeType: RawByteString): RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetText');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetText');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1672,7 +1672,7 @@ function TBeckyAPI.GetVersion: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'GetVersion');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetVersion');
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
@@ -1686,7 +1686,7 @@ end;
 
 function TBeckyAPI.GetWindowHandles(var hMain, hTree, hList, hView: HWND): LongBool;
 begin
-  logger.verbose('TBeckyAPI', 'GetWindowHandles');
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'GetWindowHandles');
   Result := False;
   if not isInitialized then Exit;
   EnterCriticalSection;
@@ -1702,7 +1702,7 @@ function TBeckyAPI.HZ_GB2312(sSrc: RawByteString;
 var
   pc: PAnsiChar;
 begin
-  logger.verbose('TBeckyAPI', 'HZ_GB2312 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
+  if Assigned(logger) then logger.verbose('TBeckyAPI', 'HZ_GB2312 '+IntToStr(Integer(bEncode))+','+Copy(sSrc, 1, 16));
   if not isInitialized then Exit;
   EnterCriticalSection;
   try
